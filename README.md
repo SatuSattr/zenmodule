@@ -1,11 +1,10 @@
-# zenmodule
-
-Self-contained OpenAI-compatible API server for routing OpenCode Zen free
-models.
-
-OpenCode Zen's free tier needs no API key and meters usage by IP address.
-Deploying on Vercel sends requests from hundreds of IPs across 20+ global
-regions.
+<div align="center">
+  <img src="media/favicon.svg" width="64" height="50" alt="ZenModule logo">
+  <h1>ZenModule</h1>
+  <p>Self-contained OpenAI-compatible API server for routing OpenCode Zen free models.</p>
+  <p>OpenCode Zen's free tier needs no API key and meters usage by IP address.<br>
+  Deploying on Vercel sends requests from hundreds of IPs across 20+ global regions.</p>
+</div>
 
 ## Quick Start (Vercel)
 
