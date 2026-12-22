@@ -1,11 +1,56 @@
 # zenmodule
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FSatuSattr%2Fzenmodule&project-name=zenmodule&repository-name=zenmodule&env=ZENMODULE_API_KEY)
+Self-contained OpenAI-compatible API server for routing OpenCode Zen free
+models. Built with Bun and the `openai` SDK, ready to deploy on Vercel or Docker.
 
-Self-contained OpenAI-compatible API server for OpenCode Zen free models,
-built with Bun and the `openai` SDK. Designed for Vercel's Bun runtime preset.
+OpenCode Zen's free tier needs no API key and meters usage by IP address.
+Deploying on Vercel sends requests from hundreds of IPs across 20+ global
+regions.
 
-## Endpoints
+## Quick Start (Vercel)
+
+1. Prepare a Vercel account linked to your GitHub account with 2FA enabled.
+2. [Click here](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FSatuSattr%2Fzenmodule&repository-name=zenmodule&env=ZENMODULE_API_KEY&envDescription=Insert%20your%20custom%20secure%20API%20Key%20for%20ZenModule)
+   to start the deployment.
+3. Choose GitHub as the Git Scope and click **Create**.
+4. Fill `ZENMODULE_API_KEY` with a secure key only you know; you can generate
+   one at [randomkeygen.com](https://randomkeygen.com/api-key).
+5. Click **Deploy** and wait for the build to finish.
+6. Open the URL Vercel assigns to your project.
+
+## How to Use
+
+> Placeholder: usage examples, client setup, and model list go here.
+
+## Deploy with Docker
+
+The `Dockerfile` runs the same Bun server on `oven/bun:1.4-alpine`; no build
+step is needed because Bun executes the TypeScript directly.
+
+```sh
+cp .env.example .env          # set ZENMODULE_API_KEY
+docker compose up -d --build
+curl http://127.0.0.1:8788/v1/models -H "Authorization: Bearer change-me"
+```
+
+`docker-compose.yml` publishes port `8788`, forces `HOST=0.0.0.0` inside the
+container, passes `.env` through when it exists, and restarts unless stopped.
+`docker compose logs -f` shows the JSON log lines.
+
+**Limitation:** Docker does not get Vercel's IPs. The free tier meters usage per
+client IP, and Vercel spreads requests over hundreds of egress IPs in 20+
+regions; a container uses the single IP of the host it runs on. Limits are
+therefore reached sooner, and `GET /health` only ever reports that host IP. Use
+Docker for a stable private endpoint, or a host with many egress IPs if you need
+the Vercel advantage.
+
+## Reference
+
+Details for developers and AI agents: endpoint shapes, every environment
+variable, runtime behavior, logs, limits, and local development.
+
+<details>
+<summary>Endpoints</summary>
 
 All endpoints require auth via `Authorization: Bearer <key>` or `x-api-key: <key>`,
 except that all endpoints are public when `ZENMODULE_BYPASS_API_KEY=true`.
@@ -22,40 +67,46 @@ Both streaming (`stream: true`) and non-streaming requests work. Upstream is
 always called with `stream: true` because upstream rejects non-stream requests;
 zenmodule aggregates SSE for clients that omit or disable streaming.
 
-## Environment
+</details>
+
+<details>
+<summary>Environment</summary>
 
 Every setting has a default; empty or invalid values fall back to it.
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `ZENMODULE_API_KEY` | — (required) | Client key(s), comma-separated for multiple keys. `ZEN_API_KEY` is accepted as a fallback. |
-| `ZENMODULE_BYPASS_API_KEY` | `false` | Set `true` to ignore API keys and allow all requests without auth. |
-| `ZEN_BASE` | `https://opencode.ai/inference/openai/v1` | Upstream OpenAI-compatible base URL. |
-| `ZEN_VERSION_URL` | OpenCode `dev` `package.json` | URL for the version used in the CLI user-agent. |
-| `ZEN_FALLBACK_VERSION` | `2.3.0` | User-agent version used if the version fetch fails. |
-| `ZEN_VERSION_TIMEOUT_MS` | `3000` | Version fetch timeout. |
-| `ZEN_VERSION_CACHE_MS` | `600000` | Version cache lifetime. |
-| `ZEN_VERSION_RETRY_MS` | `30000` | Version fetch retry cooldown after failure. |
-| `ZEN_SEMVER_PATTERN` | `^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$` | Regex used to validate the fetched version. |
-| `ZEN_MODELS_TTL_MS` | `300000` | Model catalog cache lifetime. |
-| `ZEN_MODELS_TIMEOUT_MS` | `10000` | Model catalog fetch timeout. |
-| `ZEN_SESSION_MAX_AGE_MS` | `2100000` | Session rotation age (35 minutes). |
-| `ZEN_ROTATE_MIN_TOKENS` | `2000000` | Minimum combined token rotation threshold. |
-| `ZEN_ROTATE_MAX_TOKENS` | `4000000` | Maximum combined token rotation threshold. |
-| `ZEN_FREE_LIMIT_RETRIES` | `2` | `FreeUsageLimitError` rotations / retries. |
-| `ZEN_WARMUP_TIMEOUT_MS` | `20000` | Timeout for the silent session warm-up request. |
-| `ZEN_HEARTBEAT_MS` | `10000` | SSE heartbeat interval. |
-| `ZEN_DEFAULT_OUTPUT_CAP` | `32000` | Fallback output token cap if a model lacks `limit.output`. |
-| `ZEN_OFFICIAL_BASE` | `https://opencode.ai/inference/openai/v1` | Canonical OpenAI base URL accepted by the free-model filter. |
-| `ZEN_IP_URL` | `https://free.freeipapi.com/api/v1/json` | Public IP lookup URL used by `/health`. |
-| `ZEN_IP_TIMEOUT_MS` | `5000` | Public IP lookup timeout. |
-| `PORT` / `HOST` | `8788` / `127.0.0.1` | Local server and Docker only. Ignored on Vercel. |
+| Variable                   | Default                                                    | Description                                                                                |
+| -------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `ZENMODULE_API_KEY`        | — (required)                                               | Client key(s), comma-separated for multiple keys. `ZEN_API_KEY` is accepted as a fallback. |
+| `ZENMODULE_BYPASS_API_KEY` | `false`                                                    | Set `true` to ignore API keys and allow all requests without auth.                         |
+| `ZEN_BASE`                 | `https://opencode.ai/inference/openai/v1`                  | Upstream OpenAI-compatible base URL.                                                       |
+| `ZEN_VERSION_URL`          | OpenCode `dev` `package.json`                              | URL for the version used in the CLI user-agent.                                            |
+| `ZEN_FALLBACK_VERSION`     | `2.3.0`                                                    | User-agent version used if the version fetch fails.                                        |
+| `ZEN_VERSION_TIMEOUT_MS`   | `3000`                                                     | Version fetch timeout.                                                                     |
+| `ZEN_VERSION_CACHE_MS`     | `600000`                                                   | Version cache lifetime.                                                                    |
+| `ZEN_VERSION_RETRY_MS`     | `30000`                                                    | Version fetch retry cooldown after failure.                                                |
+| `ZEN_SEMVER_PATTERN`       | `^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$` | Regex used to validate the fetched version.                                                |
+| `ZEN_MODELS_TTL_MS`        | `300000`                                                   | Model catalog cache lifetime.                                                              |
+| `ZEN_MODELS_TIMEOUT_MS`    | `10000`                                                    | Model catalog fetch timeout.                                                               |
+| `ZEN_SESSION_MAX_AGE_MS`   | `2100000`                                                  | Session rotation age (35 minutes).                                                         |
+| `ZEN_ROTATE_MIN_TOKENS`    | `2000000`                                                  | Minimum combined token rotation threshold.                                                 |
+| `ZEN_ROTATE_MAX_TOKENS`    | `4000000`                                                  | Maximum combined token rotation threshold.                                                 |
+| `ZEN_FREE_LIMIT_RETRIES`   | `2`                                                        | `FreeUsageLimitError` rotations / retries.                                                 |
+| `ZEN_WARMUP_TIMEOUT_MS`    | `20000`                                                    | Timeout for the silent session warm-up request.                                            |
+| `ZEN_HEARTBEAT_MS`         | `10000`                                                    | SSE heartbeat interval.                                                                    |
+| `ZEN_DEFAULT_OUTPUT_CAP`   | `32000`                                                    | Fallback output token cap if a model lacks `limit.output`.                                 |
+| `ZEN_OFFICIAL_BASE`        | `https://opencode.ai/inference/openai/v1`                  | Canonical OpenAI base URL accepted by the free-model filter.                               |
+| `ZEN_IP_URL`               | `https://free.freeipapi.com/api/v1/json`                   | Public IP lookup URL used by `/health`.                                                    |
+| `ZEN_IP_TIMEOUT_MS`        | `5000`                                                     | Public IP lookup timeout.                                                                  |
+| `PORT` / `HOST`            | `8788` / `127.0.0.1`                                       | Local server and Docker only. Ignored on Vercel.                                           |
 
 All settings are read at module startup. With bypass disabled and no API keys
 configured, every request returns `401`. When `ZENMODULE_BYPASS_API_KEY=true`,
 auth headers are ignored and all requests share one in-memory session.
 
-## Behavior
+</details>
+
+<details>
+<summary>Behavior</summary>
 
 - **Models:** fetched from upstream, cached for 5 minutes, and filtered to models
   with zero text input/output cost and a `chat-completions` or `responses` API
@@ -99,7 +150,10 @@ auth headers are ignored and all requests share one in-memory session.
 - **No database:** state is process memory only. On Vercel, each warm function
   instance has its own sessions; multiple instances do not share session IDs.
 
-## Logging
+</details>
+
+<details>
+<summary>Logging</summary>
 
 Logs are structured JSON lines with `ts`, `level`, English `event`, and
 contextual fields. `info` goes to stdout; `warn` and `error` go to stderr.
@@ -107,31 +161,34 @@ Request-scoped events share a short `requestId`. API keys are masked, prompts an
 request bodies are never logged, and error body previews are truncated to 300
 characters.
 
-| Event | Level | When | Useful fields |
-| --- | --- | --- | --- |
-| `config_loaded` | info/warn | Module startup; warns when auth is unconfigured | `upstreamBase`, `authMode`, `apiKeyCount`, `heartbeatMs`, `freeLimitRetries` |
-| `server_started` | info | Local `server.ts` starts listening | `url`, `runtime`, `bunVersion` |
-| `version_fetch_failed` | warn | Version fetch failed and fallback was used | `versionUrl`, `reason`, `fallbackVersion`, `retryAfterMs` |
-| `catalog_loaded` | info | Model catalog fetched/refreshed | `requestId`, `upstreamModels`, `freeModels`, `durationMs`, `cacheTtlMs` |
-| `catalog_fetch_failed` | warn/error | Model fetch failed (upstream status or network/parse) | `upstreamStatus`, `bodyPreview` or `reason`, `durationMs` |
-| `session_created` | info | First session for a key | `requestId`, `apiKey`, `sessionId`, `rotateAtTokens` |
-| `session_rotated` | info | Session rotated for age, tokens, or free limit | `reason`, `previousSessionId`, `sessionId`, `ageMs`, `previousTokens` |
-| `upstream_retry` | warn | `FreeUsageLimitError` triggered a retry | `attempt`, `maxAttempts`, `upstreamStatus`, `sessionId`, `durationMs` |
-| `session_warmup` | info/warn | Silent warm-up on a rotated session succeeded/failed | `endpoint`, `sessionId`, `upstreamStatus` or `reason`, `durationMs` |
-| `upstream_unreachable` | error | Network/transport failure reaching upstream | `endpoint`, `attempt`, `reason`, `durationMs` |
-| `upstream_error` | warn/error | Non-2xx upstream response forwarded | `upstreamStatus`, `attempt`, `maxAttempts`, `bodyPreview`, `errorType` |
-| `upstream_stream_invalid` | error | Responses stream ended without a final response | `requestId`, `endpoint`, `bodyPreview` |
-| `ip_lookup_failed` | warn/error | `/health` public IP lookup failed | `requestId`, `endpoint`, `reason` or `bodyPreview`, `durationMs` |
-| `handler_exception` | error | Unexpected local exception | `requestId`, `method`, `path`, `error`, `stack` |
-| `stream_finished` | info/warn | Streaming response ended, canceled, or broke | `requestId`, `outcome`, `durationMs`, `bytes`, `chunks`, `heartbeats`, usage/session fields |
-| `request_completed` | info/warn/error | Every matched request; for streaming, once headers are ready | `requestId`, `method`, `path`, `status`, `durationMs`, `apiKey`, `model`, `stream`, `attempts`, usage or `reason` |
+| Event                     | Level           | When                                                         | Useful fields                                                                                                     |
+| ------------------------- | --------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `config_loaded`           | info/warn       | Module startup; warns when auth is unconfigured              | `upstreamBase`, `authMode`, `apiKeyCount`, `heartbeatMs`, `freeLimitRetries`                                      |
+| `server_started`          | info            | Local `server.ts` starts listening                           | `url`, `runtime`, `bunVersion`                                                                                    |
+| `version_fetch_failed`    | warn            | Version fetch failed and fallback was used                   | `versionUrl`, `reason`, `fallbackVersion`, `retryAfterMs`                                                         |
+| `catalog_loaded`          | info            | Model catalog fetched/refreshed                              | `requestId`, `upstreamModels`, `freeModels`, `durationMs`, `cacheTtlMs`                                           |
+| `catalog_fetch_failed`    | warn/error      | Model fetch failed (upstream status or network/parse)        | `upstreamStatus`, `bodyPreview` or `reason`, `durationMs`                                                         |
+| `session_created`         | info            | First session for a key                                      | `requestId`, `apiKey`, `sessionId`, `rotateAtTokens`                                                              |
+| `session_rotated`         | info            | Session rotated for age, tokens, or free limit               | `reason`, `previousSessionId`, `sessionId`, `ageMs`, `previousTokens`                                             |
+| `upstream_retry`          | warn            | `FreeUsageLimitError` triggered a retry                      | `attempt`, `maxAttempts`, `upstreamStatus`, `sessionId`, `durationMs`                                             |
+| `session_warmup`          | info/warn       | Silent warm-up on a rotated session succeeded/failed         | `endpoint`, `sessionId`, `upstreamStatus` or `reason`, `durationMs`                                               |
+| `upstream_unreachable`    | error           | Network/transport failure reaching upstream                  | `endpoint`, `attempt`, `reason`, `durationMs`                                                                     |
+| `upstream_error`          | warn/error      | Non-2xx upstream response forwarded                          | `upstreamStatus`, `attempt`, `maxAttempts`, `bodyPreview`, `errorType`                                            |
+| `upstream_stream_invalid` | error           | Responses stream ended without a final response              | `requestId`, `endpoint`, `bodyPreview`                                                                            |
+| `ip_lookup_failed`        | warn/error      | `/health` public IP lookup failed                            | `requestId`, `endpoint`, `reason` or `bodyPreview`, `durationMs`                                                  |
+| `handler_exception`       | error           | Unexpected local exception                                   | `requestId`, `method`, `path`, `error`, `stack`                                                                   |
+| `stream_finished`         | info/warn       | Streaming response ended, canceled, or broke                 | `requestId`, `outcome`, `durationMs`, `bytes`, `chunks`, `heartbeats`, usage/session fields                       |
+| `request_completed`       | info/warn/error | Every matched request; for streaming, once headers are ready | `requestId`, `method`, `path`, `status`, `durationMs`, `apiKey`, `model`, `stream`, `attempts`, usage or `reason` |
 
 A normal non-stream request emits one `request_completed` line; a full stream
 emits `request_completed` plus `stream_finished`. There are no per-token,
 per-heartbeat, or request-body logs. `stream_finished.outcome` is `completed`,
 `canceled`, `client_closed`, `upstream_error`, or `empty_body`.
 
-## Streaming and Vercel Hobby limits
+</details>
+
+<details>
+<summary>Streaming and Vercel Hobby limits</summary>
 
 Vercel Hobby caps every function invocation at **300 seconds**. Streaming does
 not extend this cap, and extended max duration (up to 30 minutes) is not
@@ -148,7 +205,10 @@ platform mid-stream. For tasks expected to exceed five minutes, ask for shorter
 outputs, deploy the same server on a non-Vercel Bun host, or use Pro/Enterprise
 extended max duration.
 
-## Local development and tests
+</details>
+
+<details>
+<summary>Local development and tests</summary>
 
 ```sh
 bun install
@@ -181,28 +241,18 @@ curl http://127.0.0.1:8788/v1/responses \
   }'
 ```
 
-## Deploy with Docker
+</details>
 
-The `Dockerfile` runs the same Bun server on `oven/bun:1.4-alpine`; no build
-step is needed because Bun executes the TypeScript directly.
+<details>
+<summary>Deploy to Vercel</summary>
 
-```sh
-cp .env.example .env          # set ZENMODULE_API_KEY
-docker compose up -d --build
-curl http://127.0.0.1:8788/v1/models -H "Authorization: Bearer change-me"
-```
-
-`docker-compose.yml` publishes port `8788`, forces `HOST=0.0.0.0` inside the
-container, passes `.env` through when it exists, and restarts unless stopped.
-`docker compose logs -f` shows the JSON log lines.
-
-## Deploy to Vercel
-
-Use the **Deploy with Vercel** button above, or import the repository manually.
-The repository root is the project root.
+Follow the [Quick Start](#quick-start-vercel) above, or import the repository
+manually. The repository root is the project root.
 
 1. Import the repository.
 2. Add `ZENMODULE_API_KEY` in Project Settings → Environment Variables.
 3. Deploy. `vercel.json` sets `bunVersion: "1.4.x"`, `bun.lock` + `server.ts`
    select the Bun framework preset, and `functions["server.ts"].maxDuration` is
    `300`.
+
+</details>
