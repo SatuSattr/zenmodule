@@ -20,7 +20,25 @@ regions.
 
 ## How to Use
 
-> Placeholder: usage examples, client setup, and model list go here.
+<details>
+<summary>Opencode</summary>
+> Tutorial go here.
+</details>
+
+<details>
+<summary>Codex</summary>
+> Tutorial go here.
+</details>
+
+<details>
+<summary>Cline</summary>
+> Tutorial go here.
+</details>
+
+<details>
+<summary>Kilo Code</summary>
+> Tutorial go here.
+</details>
 
 ## Deploy with Docker
 
