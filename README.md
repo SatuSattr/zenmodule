@@ -1,7 +1,7 @@
 # zenmodule
 
 Self-contained OpenAI-compatible API server for routing OpenCode Zen free
-models. Built with Bun and the `openai` SDK, ready to deploy on Vercel or Docker.
+models.
 
 OpenCode Zen's free tier needs no API key and meters usage by IP address.
 Deploying on Vercel sends requests from hundreds of IPs across 20+ global
@@ -24,8 +24,7 @@ regions.
 
 ## Deploy with Docker
 
-The `Dockerfile` runs the same Bun server on `oven/bun:1.4-alpine`; no build
-step is needed because Bun executes the TypeScript directly.
+Deploy locally on your VPS using Docker but without IPs advantages from Vercel.
 
 ```sh
 cp .env.example .env          # set ZENMODULE_API_KEY
@@ -36,13 +35,6 @@ curl http://127.0.0.1:8788/v1/models -H "Authorization: Bearer change-me"
 `docker-compose.yml` publishes port `8788`, forces `HOST=0.0.0.0` inside the
 container, passes `.env` through when it exists, and restarts unless stopped.
 `docker compose logs -f` shows the JSON log lines.
-
-**Limitation:** Docker does not get Vercel's IPs. The free tier meters usage per
-client IP, and Vercel spreads requests over hundreds of egress IPs in 20+
-regions; a container uses the single IP of the host it runs on. Limits are
-therefore reached sooner, and `GET /health` only ever reports that host IP. Use
-Docker for a stable private endpoint, or a host with many egress IPs if you need
-the Vercel advantage.
 
 ## Reference
 
