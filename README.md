@@ -49,7 +49,7 @@ Every setting has a default; empty or invalid values fall back to it.
 | `ZEN_OFFICIAL_BASE` | `https://opencode.ai/inference/openai/v1` | Canonical OpenAI base URL accepted by the free-model filter. |
 | `ZEN_IP_URL` | `https://free.freeipapi.com/api/v1/json` | Public IP lookup URL used by `/health`. |
 | `ZEN_IP_TIMEOUT_MS` | `5000` | Public IP lookup timeout. |
-| `PORT` / `HOST` | `8788` / `127.0.0.1` | Local server only. Ignored on Vercel. |
+| `PORT` / `HOST` | `8788` / `127.0.0.1` | Local server and Docker only. Ignored on Vercel. |
 
 All settings are read at module startup. With bypass disabled and no API keys
 configured, every request returns `401`. When `ZENMODULE_BYPASS_API_KEY=true`,
@@ -180,6 +180,21 @@ curl http://127.0.0.1:8788/v1/responses \
     "input": "Say hi in two words."
   }'
 ```
+
+## Deploy with Docker
+
+The `Dockerfile` runs the same Bun server on `oven/bun:1.4-alpine`; no build
+step is needed because Bun executes the TypeScript directly.
+
+```sh
+cp .env.example .env          # set ZENMODULE_API_KEY
+docker compose up -d --build
+curl http://127.0.0.1:8788/v1/models -H "Authorization: Bearer change-me"
+```
+
+`docker-compose.yml` publishes port `8788`, forces `HOST=0.0.0.0` inside the
+container, passes `.env` through when it exists, and restarts unless stopped.
+`docker compose logs -f` shows the JSON log lines.
 
 ## Deploy to Vercel
 

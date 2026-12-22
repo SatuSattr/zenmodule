@@ -1,0 +1,16 @@
+services:
+  zenmodule:
+    build: .
+    image: zenmodule
+    ports:
+      - "8788:8788"
+    # Optional: `cp .env.example .env` to pass every setting through.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8788"
+      ZENMODULE_API_KEY: ${ZENMODULE_API_KEY:-}
+      ZENMODULE_BYPASS_API_KEY: ${ZENMODULE_BYPASS_API_KEY:-false}
+    restart: unless-stopped
