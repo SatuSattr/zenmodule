@@ -23,30 +23,29 @@
 <details>
 <summary>Opencode</summary>
 
-> Tutorial go here.
+Copy paste the prompt below for you AI Agent to automatically set it up for you.
+
+```markdown
+You are an AI coding agent with the goal of configuring a custom OpenAI-compatible provider named ZenModule (provider ID: zenmodule) in OpenCode. ZenModule is a self-hosted, OpenAI-compatible API server already reachable from this machine that primarily serves /v1/chat/completions. Do not rely on general knowledge or pre-existing catalog defaults about OpenCode configuration or zenmodule; ground everything in the official docs and live metadata you fetch. Do not hardcode API keys or secrets into config files; use environment variable or file substitution if authentication is required. First, stop and ask the user for the ZenModule api_url (confirming whether /v1 is already included). Once provided, verify reachability by sending a request to <api_url>/models (normalizing /v1/models without duplicating /v1) with no API key: treat HTTP 200 with a JSON model list as valid (or 401/403 only if you explicitly confirm auth is required), and do not treat 404, 5xx, DNS failures, or connection errors as valid; if unreachable or malformed, report the exact error and ask the user to confirm before proceeding. Next, fetch and read in full the model catalog from [https://opencode-zen-free-models.vercel.app/v1/models](https://opencode-zen-free-models.vercel.app/v1/models) and the OpenCode documentation from [https://opencode.ai/docs/config.md](https://opencode.ai/docs/config.md), [https://opencode.ai/docs/models.md](https://opencode.ai/docs/models.md), [https://opencode.ai/docs/providers.md](https://opencode.ai/docs/providers.md), and [https://opencode.ai/docs/cli/commands.md](https://opencode.ai/docs/cli/commands.md). Using the current schema from those docs, locate the target opencode.jsonc (project root or ~/.config/opencode/opencode.jsonc, confirming with the user if ambiguous), register the provider with display name ZenModule and ID zenmodule wired to the OpenAI-compatible runtime settings for /v1/chat/completions, and populate the models from the fetched /v1/models response with full metadata including limit, cost, capabilities, tools, input and output modalities, reasoning, effort, and any other supported schema fields (explicitly noting any fields from /v1/models that have no OpenCode schema equivalent). Validate JSONC syntax before saving. Finally, restart or reload the OpenCode service/process if applicable (or note if it runs statelessly per invocation), run opencode run -m zenmodule/big-pickle "hello world", and report the exact output, any warnings, and a brief summary of changes made.
+```
 
 </details>
 
 <details>
 <summary>Codex</summary>
 
-> Tutorial go here.
+There's no guide for this yet, you can wait or contribute.
 
 </details>
 
 <details>
-<summary>Cline</summary>
+<summary>9Router</summary>
 
-> Tutorial go here.
+There's no guide for this yet, you can wait or contribute.
 
 </details>
 
 <details>
-<summary>Kilo Code</summary>
-
-> Tutorial go here.
-
-</details>
 
 ## Deploy with Docker
 
