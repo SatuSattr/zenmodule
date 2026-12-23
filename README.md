@@ -32,8 +32,6 @@ You are an AI coding agent with the goal of configuring a custom OpenAI-compatib
 > [!WARNING]
 > Don't give the AI your API key! the AI will give you the path to the config file. You just have to open it using VS Code or a similar editor and replace the `"apiKey": "your-api-key"` placeholder with the actual API key you have for that Zenmodule and go back to the AI and say Done. The AI will never reads your apiKey yet it perform test to make sure the apiKey works. and after that just find Zenmodule on the models search and you're **done**.
 
-> I'm too lazy to write the manual setup, if you want to configure it manually, just copy the prompt above to AI Chatbot and ask them to make the manuals for you.
-
 </details>
 
 <details>
