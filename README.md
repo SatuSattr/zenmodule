@@ -8,14 +8,15 @@
 
 ## Quick Start (Vercel)
 
-1. Prepare a Vercel account linked to your GitHub account with 2FA enabled.
-2. [Click here](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FSatuSattr%2Fzenmodule&repository-name=zenmodule&env=ZENMODULE_API_KEY&envDescription=Insert%20your%20custom%20secure%20API%20Key%20for%20ZenModule)
-   to start the deployment.
-3. Choose GitHub as the Git Scope and click **Create**.
-4. Fill `ZENMODULE_API_KEY` with a secure key only you know; you can generate
-   one at [randomkeygen.com](https://randomkeygen.com/api-key).
-5. Click **Deploy** and wait for the build to finish.
-6. Open the URL Vercel assigns to your project.
+1. Star this repo.
+2. Log in to or sign up for [Vercel](https://vercel.com/login).
+3. Drag and drop this project's [ZIP file](https://github.com/SatuSattr/zenmodule/archive/refs/heads/main.zip) into Vercel.
+4. Rename the project if desired, then click **Deploy**.
+5. After deployment, open the project in Vercel.
+6. Go to **Environment Variables** in the sidebar and add:
+    - Key: `ZENMODULE_API_KEY`
+    - Value: `your-secret-key`
+7. Click **Save**, then **Redeploy**.
 
 ## How to Use
 

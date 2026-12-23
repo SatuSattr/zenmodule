@@ -1,13 +1,14 @@
 {
-  "name": "zenmodule",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "bun server.ts",
-    "start": "bun server.ts",
-    "test": "bun test"
-  },
-  "dependencies": {
-    "openai": "^7.80.0"
-  }
+    "name": "zenmodule",
+    "version": "1.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "bun server.ts",
+        "start": "bun server.ts",
+        "test": "bun test"
+    },
+    "dependencies": {
+        "openai": "^7.80.0"
+    }
 }
