@@ -45,8 +45,6 @@ There's no guide for this yet, you can wait or contribute.
 
 </details>
 
-<details>
-
 ## Deploy with Docker
 
 Deploy locally on your VPS using Docker but without IPs advantages from Vercel.
