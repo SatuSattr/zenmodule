@@ -7,6 +7,7 @@ COPY package.json bun.lock ./
 RUN bun install --production --frozen-lockfile
 
 COPY server.ts zenmodule.ts chat-responses.ts ./
+COPY src ./src
 COPY media ./media
 
 # Inside a container the server must listen on all interfaces.
