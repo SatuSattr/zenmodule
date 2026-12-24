@@ -81,6 +81,18 @@ There's no guide for this yet, you can wait or contribute.
 
 </details>
 
+## Available Models
+
+Models available in ZenModule change frequently. This list is synced via API with OpenCode's available free models.
+
+<a href="https://github.com/SatuSattr/zenmodule">
+  <img
+    src="https://op-zn-fr-mdls.vercel.app/banner?v=2"
+    alt="OpenCode Zen Free Models"
+    width="880"
+  />
+</a>
+
 ## Reference
 
 Details for developers and AI agents: endpoint shapes, every environment
