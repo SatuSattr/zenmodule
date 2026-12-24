@@ -2,8 +2,6 @@
   <img src="media/favicon.svg" width="64" height="50" alt="ZenModule logo">
   <h1>ZenModule</h1>
   <p>Self-contained OpenAI-compatible API server for routing OpenCode Zen free models.</p>
-  <p>OpenCode Zen's free tier needs no API key and meters usage by IP address.<br>
-  Deploying on Vercel sends requests from hundreds of IPs across 20+ global regions.</p>
 </div>
 
 ## Quick Start (Vercel)
@@ -83,8 +81,13 @@ There's no guide for this yet, you can wait or contribute.
 
 </details>
 
-## Deploy with Docker
+## Reference
 
+Details for developers and AI agents: endpoint shapes, every environment
+variable, runtime behavior, logs, limits, and local development.
+
+<details>
+<summary>Deploy with Docker</summary>
 Deploy locally on your VPS using Docker but without IPs advantages from Vercel.
 
 ```sh
@@ -96,11 +99,8 @@ curl http://127.0.0.1:8788/v1/models -H "Authorization: Bearer change-me"
 `docker-compose.yml` publishes port `8788`, forces `HOST=0.0.0.0` inside the
 container, passes `.env` through when it exists, and restarts unless stopped.
 `docker compose logs -f` shows the JSON log lines.
+</details>
 
-## Reference
-
-Details for developers and AI agents: endpoint shapes, every environment
-variable, runtime behavior, logs, limits, and local development.
 
 <details>
 <summary>Endpoints</summary>
