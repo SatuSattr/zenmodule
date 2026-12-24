@@ -18,7 +18,7 @@
     - Value: `your-secret-key`
 
 > [!CAUTION]
-> Its not ~Environtments~ its **Environment Variables**!!
+> Its not ~Environments~ its **Environment Variables**!!
 
 7. Click **Save**, then **Redeploy**.
 
